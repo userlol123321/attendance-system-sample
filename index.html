@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Attendance Tracking System</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-teal-800: rgba(41, 150, 161, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-red-400-rgb: 255, 84, 89;
+            --color-orange-500-rgb: 168, 75, 47;
+            --color-orange-400-rgb: 230, 129, 97;
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+            --color-bg-5: rgba(147, 51, 234, 0.08);
+            --color-bg-6: rgba(249, 115, 22, 0.08);
+            --color-bg-7: rgba(236, 72, 153, 0.08);
+            --color-bg-8: rgba(6, 182, 212, 0.08);
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --color-warning: var(--color-orange-500);
+            --color-info: var(--color-slate-500);
+            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-xs: 11px;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-md: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --letter-spacing-tight: -0.01em;
+            --space-4: 4px;
+            --space-6: 6px;
+            --space-8: 8px;
+            --space-10: 10px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @font-face {
+            font-family: 'FKGroteskNeue';
+            src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2') format('woff2');
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: var(--line-height-normal);
+            font-size: var(--font-size-base);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            padding: var(--space-24);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            margin-bottom: var(--space-32);
+        }
+
+        .sidebar-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text);
+            margin-bottom: var(--space-4);
+        }
+
+        .sidebar-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-8);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-base);
+            color: var(--color-text);
+            text-decoration: none;
+            transition: all var(--duration-fast) var(--ease-standard);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+        }
+
+        .nav-link:hover {
+            background-color: var(--color-secondary);
+        }
+
+        .nav-link.active {
+            background-color: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .nav-icon {
+            margin-right: var(--space-12);
+            font-size: var(--font-size-lg);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: var(--space-32);
+        }
+
+        .header {
+            margin-bottom: var(--space-32);
+        }
+
+        .header-title {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+        }
+
+        .stat-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-8);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .stat-value {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-20);
+            padding-bottom: var(--space-16);
+            border-bottom: 1px solid var(--color-card-border-inner);
+        }
+
+        .card-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: var(--space-10) var(--space-12);
+            font-size: var(--font-size-base);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            transition: border-color var(--duration-fast) var(--ease-standard);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-10) var(--space-20);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-standard);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-secondary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--color-error);
+            color: var(--color-white);
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-sm {
+            padding: var(--space-6) var(--space-12);
+            font-size: var(--font-size-sm);
+        }
+
+        .btn-icon {
+            margin-right: var(--space-8);
+        }
+
+        .search-box {
+            margin-bottom: var(--space-20);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background-color: var(--color-secondary);
+        }
+
+        .table th {
+            padding: var(--space-12) var(--space-16);
+            text-align: left;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .table td {
+            padding: var(--space-12) var(--space-16);
+            border-bottom: 1px solid var(--color-card-border-inner);
+            font-size: var(--font-size-base);
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--color-secondary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--space-4) var(--space-10);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .status-badge.online {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+
+        .status-badge.offline {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: var(--space-6);
+        }
+
+        .status-badge.online .status-dot {
+            background-color: #16a34a;
+        }
+
+        .status-badge.offline .status-dot {
+            background-color: #dc2626;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-20);
+            flex-wrap: wrap;
+            gap: var(--space-12);
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: var(--space-12);
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-16);
+            opacity: 0.3;
+        }
+
+        .notification {
+            position: fixed;
+            top: var(--space-20);
+            right: var(--space-20);
+            padding: var(--space-16) var(--space-20);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: none;
+            min-width: 300px;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s var(--ease-standard);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--color-error);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            margin-bottom: var(--space-20);
+        }
+
+        .modal-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-12);
+            margin-top: var(--space-20);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            font-family: var(--font-family-base);
+            resize: vertical;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: var(--space-20);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform var(--duration-normal) var(--ease-standard);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">WiFi Tracker</h1>
+                <p class="sidebar-subtitle">Institute Attendance System</p>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-view="dashboard">
+                            <span class="nav-icon">📊</span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="add-user">
+                            <span class="nav-icon">➕</span>
+                            Add User
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="history">
+                            <span class="nav-icon">📅</span>
+                            Session History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="export">
+                            <span class="nav-icon">📤</span>
+                            Export Data
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="statistics">
+                            <span class="nav-icon">📈</span>
+                            Statistics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="setup">
+                            <span class="nav-icon">🔧</span>
+                            MyPublicWiFi Setup
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="settings">
+                            <span class="nav-icon">⚙️</span>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-container">
+                <header class="header">
+                    <h1 class="header-title">WiFi Attendance Dashboard</h1>
+                    <p style="color: var(--color-text-secondary);">Real-time monitoring of connected users</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Currently Connected</div>
+                        <div class="stat-value" id="stat-connected">5</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Users Today</div>
+                        <div class="stat-value" id="stat-today">12</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Average Session Duration</div>
+                        <div class="stat-value" id="stat-avg-duration">00:25:30</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Peak Users Today</div>
+                        <div class="stat-value" id="stat-peak">8</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Active Connections</h2>
+                        <div class="toolbar-group">
+                            <button class="btn btn-primary btn-sm" id="refresh-btn">
+                                <span class="btn-icon">🔄</span>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="toolbar-group">
+                            <input type="text" id="search-input" class="form-control" placeholder="🔍 Search by username or MAC..." style="width: 300px;">
+                        </div>
+                        <div class="toolbar-group">
+                            <button class="btn btn-primary" id="export-btn">
+                                <span class="btn-icon">📥</span>
+                                Export to Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>MAC Address</th>
+                                    <th>IP Address</th>
+                                    <th>Login Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="active-users-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add User View -->
+            <div id="add-user-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">Add New User</h1>
+                    <p style="color: var(--color-text-secondary);">Manually add a user connection</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">User Information</h2>
+                    </div>
+                    <form id="add-user-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="username">Username *</label>
+                                <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="mac-address">MAC Address</label>
+                                <input type="text" id="mac-address" class="form-control" placeholder="00:00:00:00:00:00">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="ip-address">IP Address</label>
+                                <input type="text" id="ip-address" class="form-control" placeholder="192.168.0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="device-name">Device Name</label>
+                                <input type="text" id="device-name" class="form-control" placeholder="Optional">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon">✓</span>
+                            Add User Connection
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="history-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">Session History</h1>
+                    <p style="color: var(--color-text-secondary);">View all past sessions</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Filter Sessions</h2>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="filter-date">Select Date</label>
+                            <input type="date" id="filter-date" class="form-control">
+                        </div>
+                        <div class="form-group" style="align-self: flex-end;">
+                            <button class="btn btn-primary" id="filter-apply-btn">Apply Filter</button>
+                            <button class="btn btn-secondary" id="filter-clear-btn">Show All</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Historical Sessions</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Date</th>
+                                    <th>Login Time</th>
+                                    <th>Logout Time</th>
+                                    <th>Duration</th>
+                                    <th>MAC Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export View -->
+            <div id="export-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">Export Attendance Data</h1>
+                    <p style="color: var(--color-text-secondary);">Download your attendance data</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Export Options</h2>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date Range</label>
+                        <div class="form-row">
+                            <input type="date" id="export-start-date" class="form-control">
+                            <input type="date" id="export-end-date" class="form-control">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="export-data-btn">
+                        <span class="btn-icon">📥</span>
+                        Download Excel File
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Export Summary</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Sessions</div>
+                            <div class="stat-value" id="export-total-sessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Active Now</div>
+                            <div class="stat-value" id="export-active-sessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Completed Sessions</div>
+                            <div class="stat-value" id="export-completed-sessions">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics View -->
+            <div id="statistics-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">Analytics &amp; Statistics</h1>
+                    <p style="color: var(--color-text-secondary);">Visualize your attendance data</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Sessions by Hour</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="hourly-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Sessions by Day</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="daily-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Setup View -->
+            <div id="setup-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">MyPublicWiFi Integration Setup</h1>
+                    <p style="color: var(--color-text-secondary);">Connect your MyPublicWiFi hotspot to this tracker</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📋 Quick Start Guide</h2>
+                    </div>
+                    <p style="margin-bottom: var(--space-16); color: var(--color-text);">Follow these steps to integrate MyPublicWiFi with this attendance tracker:</p>
+                    <ol style="margin-left: var(--space-20); color: var(--color-text-secondary); line-height: 1.8;">
+                        <li>Locate MyPublicWiFi's login.html file on your computer</li>
+                        <li>Add the tracking code to the login page</li>
+                        <li>Configure the server endpoint</li>
+                        <li>Restart MyPublicWiFi</li>
+                        <li>Test the integration</li>
+                    </ol>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🔧 Integration Code</h2>
+                    </div>
+                    <p style="margin-bottom: var(--space-12); color: var(--color-text-secondary);">Add this JavaScript code to your MyPublicWiFi login page before the closing &lt;/body&gt; tag:</p>
+                    <div style="position: relative;">
+                        <button class="btn btn-secondary btn-sm" style="position: absolute; top: var(--space-12); right: var(--space-12); z-index: 10;" onclick="copySetupCode()">📋 Copy Code</button>
+                        <pre id="setup-code" style="background: var(--color-bg-1); padding: var(--space-20); border-radius: var(--radius-base); overflow-x: auto; margin-bottom: var(--space-20);"><code>&lt;script&gt;
+// WiFi Attendance Tracker Integration
+(function() {
+    const loginForm = document.querySelector('form');
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            const usernameInput = loginForm.querySelector('input[type="text"]');
+            const username = usernameInput ? usernameInput.value : 'unknown';
+            
+            const deviceInfo = {
+                username: username,
+                mac_address: 'Auto-captured',
+                device_ip: 'DHCP Assigned',
+                timestamp: new Date().toISOString(),
+                source: 'MyPublicWiFi'
+            };
+            
+            // Send to tracker (replace YOUR_SERVER_IP)
+            fetch('http://YOUR_SERVER_IP:3000/api/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(deviceInfo)
+            });
+        });
+    }
+})();
+&lt;/script&gt;</code></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📍 File Locations</h2>
+                    </div>
+                    <p style="margin-bottom: var(--space-12); color: var(--color-text-secondary);">MyPublicWiFi login.html is typically located at:</p>
+                    <div style="background: var(--color-bg-2); padding: var(--space-16); border-radius: var(--radius-base); margin-bottom: var(--space-12);">
+                        <code>C:\Program Files\MyPublicWiFi\Web\login.html</code>
+                    </div>
+                    <div style="background: var(--color-bg-2); padding: var(--space-16); border-radius: var(--radius-base);">
+                        <code>C:\Program Files (x86)\MyPublicWiFi\Web\login.html</code>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🧪 Test Integration</h2>
+                    </div>
+                    <p style="margin-bottom: var(--space-16); color: var(--color-text-secondary);">Simulate a login event to test your setup:</p>
+                    <form id="test-integration-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Test Username</label>
+                                <input type="text" id="test-username" class="form-control" value="test.user" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">MAC Address</label>
+                                <input type="text" id="test-mac" class="form-control" value="00:1A:2B:3C:4D:5E">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon">🚀</span>
+                            Test Login Event
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view-container hidden">
+                <header class="header">
+                    <h1 class="header-title">Settings</h1>
+                    <p style="color: var(--color-text-secondary);">Configure your tracking system</p>
+                </header>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Data Management</h2>
+                    </div>
+                    <p style="margin-bottom: var(--space-16); color: var(--color-text-secondary);">Clear all tracking data. This action cannot be undone.</p>
+                    <button class="btn btn-danger" id="clear-data-btn">
+                        <span class="btn-icon">🗑️</span>
+                        Clear All Data
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div id="notification-message"></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Confirm Action</h3>
+            </div>
+            <div id="modal-message"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                <button class="btn btn-danger" id="modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // In-memory data storage
+        let currentSessions = [];
+        let historicalSessions = [];
+        let sessionIdCounter = 1;
+        let updateInterval;
+        let pendingConfirmAction = null;
+        let hourlyChart = null;
+        let dailyChart = null;
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            const now = new Date();
+            
+            // Add 5 current sessions with different login times
+            const sampleUsers = [
+                { username: 'rahul.sharma', mac: 'AC:12:34:56:78:9A', ip: '192.168.0.15', minsAgo: 45 },
+                { username: 'neha.patel', mac: 'BC:98:76:54:32:10', ip: '192.168.0.16', minsAgo: 20 },
+                { username: 'student001', mac: 'D0:11:22:33:44:55', ip: '192.168.0.17', minsAgo: 5 },
+                { username: 'arun.kumar', mac: 'E1:23:45:67:89:AB', ip: '192.168.0.18', minsAgo: 30 },
+                { username: 'priya.singh', mac: 'F2:34:56:78:90:CD', ip: '192.168.0.19', minsAgo: 15 }
+            ];
+
+            sampleUsers.forEach(user => {
+                const loginTime = new Date(now.getTime() - user.minsAgo * 60000);
+                currentSessions.push({
+                    id: sessionIdCounter++,
+                    username: user.username,
+                    mac_address: user.mac,
+                    device_ip: user.ip,
+                    login_time: loginTime,
+                    status: 'online'
+                });
+            });
+
+            // Add 15 historical sessions from past days
+            const historicalUsers = [
+                'amit.verma', 'sanjay.gupta', 'pooja.reddy', 'vikram.singh', 'anjali.mehta',
+                'ravi.kumar', 'deepika.sharma', 'karan.patel', 'sneha.joshi', 'rohit.malhotra',
+                'priya.agarwal', 'nikhil.rao', 'kavita.nair', 'suresh.yadav', 'meera.desai'
+            ];
+
+            for (let i = 0; i < 15; i++) {
+                const daysAgo = Math.floor(i / 3);
+                const date = new Date(now);
+                date.setDate(date.getDate() - daysAgo);
+                
+                const loginTime = new Date(date);
+                loginTime.setHours(9 + Math.floor(Math.random() * 8));
+                loginTime.setMinutes(Math.floor(Math.random() * 60));
+                
+                const duration = 1200 + Math.floor(Math.random() * 3600); // 20-80 minutes
+                const logoutTime = new Date(loginTime.getTime() + duration * 1000);
+
+                historicalSessions.push({
+                    username: historicalUsers[i],
+                    mac_address: generateRandomMAC(),
+                    device_ip: `192.168.0.${20 + i}`,
+                    login_time: loginTime,
+                    logout_time: logoutTime,
+                    duration: duration,
+                    date: formatDate(loginTime)
+                });
+            }
+        }
+
+        function generateRandomMAC() {
+            return Array.from({length: 6}, () => 
+                Math.floor(Math.random() * 256).toString(16).padStart(2, '0')
+            ).join(':').toUpperCase();
+        }
+
+        // Initialize the app
+        function init() {
+            initializeSampleData();
+            setupEventListeners();
+            setTodayDate();
+            startRealTimeUpdates();
+            updateDashboard();
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            const filterDate = document.getElementById('filter-date');
+            const startDate = document.getElementById('export-start-date');
+            const endDate = document.getElementById('export-end-date');
+            
+            if (filterDate) filterDate.value = today;
+            if (startDate) startDate.value = today;
+            if (endDate) endDate.value = today;
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    const view = this.getAttribute('data-view');
+                    switchView(view);
+                });
+            });
+
+            // Add user form
+            const addUserForm = document.getElementById('add-user-form');
+            if (addUserForm) {
+                addUserForm.addEventListener('submit', handleAddUser);
+            }
+
+            // Search
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', handleSearch);
+            }
+
+            // Export
+            const exportBtn = document.getElementById('export-btn');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', exportToExcel);
+            }
+
+            // Refresh
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', updateDashboard);
+            }
+
+            // History filters
+            const filterApplyBtn = document.getElementById('filter-apply-btn');
+            if (filterApplyBtn) {
+                filterApplyBtn.addEventListener('click', applyDateFilter);
+            }
+
+            const filterClearBtn = document.getElementById('filter-clear-btn');
+            if (filterClearBtn) {
+                filterClearBtn.addEventListener('click', clearDateFilter);
+            }
+
+            // Settings
+            const clearDataBtn = document.getElementById('clear-data-btn');
+            if (clearDataBtn) {
+                clearDataBtn.addEventListener('click', function() {
+                    showConfirmModal(
+                        'Clear All Data',
+                        'Are you sure you want to clear all tracking data? This action cannot be undone.',
+                        clearAllData
+                    );
+                });
+            }
+
+            // Modal buttons
+            const modalCancel = document.getElementById('modal-cancel');
+            if (modalCancel) {
+                modalCancel.addEventListener('click', hideConfirmModal);
+            }
+
+            const modalConfirm = document.getElementById('modal-confirm');
+            if (modalConfirm) {
+                modalConfirm.addEventListener('click', function() {
+                    if (pendingConfirmAction) {
+                        pendingConfirmAction();
+                        pendingConfirmAction = null;
+                    }
+                    hideConfirmModal();
+                });
+            }
+
+            // Test integration
+            const testForm = document.getElementById('test-integration-form');
+            if (testForm) {
+                testForm.addEventListener('submit', handleTestIntegration);
+            }
+
+            // Export data
+            const exportDataBtn = document.getElementById('export-data-btn');
+            if (exportDataBtn) {
+                exportDataBtn.addEventListener('click', exportToExcel);
+            }
+        }
+
+        function switchView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-container').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Show selected view
+            const targetView = document.getElementById(`${viewName}-view`);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            }
+
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`[data-view="${viewName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // Update view-specific data
+            if (viewName === 'history') {
+                updateHistoryTable();
+            } else if (viewName === 'export') {
+                updateExportView();
+            } else if (viewName === 'statistics') {
+                updateStatisticsView();
+            }
+        }
+
+        function handleAddUser(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const macAddress = document.getElementById('mac-address').value.trim();
+            const ipAddress = document.getElementById('ip-address').value.trim();
+            const deviceName = document.getElementById('device-name').value.trim();
+
+            if (!username) {
+                showNotification('Please enter a username', 'error');
+                return;
+            }
+
+            const session = {
+                id: sessionIdCounter++,
+                username: username,
+                mac_address: macAddress || 'N/A',
+                device_ip: ipAddress || 'N/A',
+                device_name: deviceName || 'N/A',
+                login_time: new Date(),
+                status: 'online'
+            };
+
+            currentSessions.push(session);
+
+            // Clear form
+            document.getElementById('add-user-form').reset();
+
+            showNotification(`User ${username} connected successfully`, 'success');
+            updateDashboard();
+            switchView('dashboard');
+        }
+
+        function handleLogout(sessionId) {
+            const sessionIndex = currentSessions.findIndex(s => s.id === sessionId);
+            if (sessionIndex === -1) return;
+
+            const session = currentSessions[sessionIndex];
+            const logoutTime = new Date();
+            const duration = Math.floor((logoutTime - session.login_time) / 1000);
+
+            // Add to historical sessions
+            historicalSessions.push({
+                username: session.username,
+                mac_address: session.mac_address,
+                device_ip: session.device_ip,
+                login_time: session.login_time,
+                logout_time: logoutTime,
+                duration: duration,
+                date: formatDate(session.login_time)
+            });
+
+            // Remove from current sessions
+            currentSessions.splice(sessionIndex, 1);
+
+            showNotification(`User ${session.username} disconnected`, 'success');
+            updateDashboard();
+        }
+
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#active-users-table tr');
+
+            rows.forEach(row => {
+                const username = row.querySelector('.username-cell');
+                const mac = row.querySelector('.mac-cell');
+                if (username || mac) {
+                    const usernameText = username ? username.textContent.toLowerCase() : '';
+                    const macText = mac ? mac.textContent.toLowerCase() : '';
+                    const matches = usernameText.includes(searchTerm) || macText.includes(searchTerm);
+                    row.style.display = matches ? '' : 'none';
+                }
+            });
+        }
+
+        function handleTestIntegration(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('test-username').value.trim();
+            const macAddress = document.getElementById('test-mac').value.trim();
+
+            const session = {
+                id: sessionIdCounter++,
+                username: username,
+                mac_address: macAddress,
+                device_ip: '192.168.0.100',
+                login_time: new Date(),
+                status: 'online'
+            };
+
+            currentSessions.push(session);
+            
+            showNotification('Test login successful! Check Dashboard.', 'success');
+            setTimeout(() => switchView('dashboard'), 1000);
+        }
+
+        function updateDashboard() {
+            updateStatistics();
+            updateActiveUsersTable();
+        }
+
+        function updateStatistics() {
+            const connected = currentSessions.length;
+            const today = getTodaySessionCount();
+            const avgDuration = calculateAverageDuration();
+            const peak = Math.max(connected, 8);
+
+            document.getElementById('stat-connected').textContent = connected;
+            document.getElementById('stat-today').textContent = today;
+            document.getElementById('stat-avg-duration').textContent = formatDuration(avgDuration);
+            document.getElementById('stat-peak').textContent = peak;
+        }
+
+        function getTodaySessionCount() {
+            const today = formatDate(new Date());
+            const todaySessions = historicalSessions.filter(s => s.date === today);
+            return currentSessions.length + todaySessions.length;
+        }
+
+        function calculateAverageDuration() {
+            if (historicalSessions.length === 0) return 1530; // 25:30 default
+            const total = historicalSessions.reduce((sum, s) => sum + s.duration, 0);
+            return Math.floor(total / historicalSessions.length);
+        }
+
+        function updateActiveUsersTable() {
+            const tbody = document.getElementById('active-users-table');
+            if (!tbody) return;
+
+            if (currentSessions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📡</div>
+                                <p>No active connections</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const now = new Date();
+
+            tbody.innerHTML = currentSessions.map(session => {
+                const duration = Math.floor((now - session.login_time) / 1000);
+
+                return `
+                    <tr>
+                        <td class="username-cell">${escapeHtml(session.username)}</td>
+                        <td class="mac-cell">${escapeHtml(session.mac_address)}</td>
+                        <td>${escapeHtml(session.device_ip)}</td>
+                        <td>${formatTime(session.login_time)}</td>
+                        <td>${formatDuration(duration)}</td>
+                        <td>
+                            <span class="status-badge ${session.status}">
+                                <span class="status-dot"></span>
+                                Online
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="confirmLogout(${session.id}, '${escapeHtml(session.username)}')">
+                                Logout
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function confirmLogout(sessionId, username) {
+            showConfirmModal(
+                'Confirm Logout',
+                `Are you sure you want to log out user "${username}"?`,
+                () => handleLogout(sessionId)
+            );
+        }
+
+        function updateHistoryTable(filteredData = null) {
+            const tbody = document.getElementById('history-table');
+            if (!tbody) return;
+
+            const data = filteredData !== null ? filteredData : historicalSessions;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📊</div>
+                                <p>No historical data available</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map(session => `
+                <tr>
+                    <td>${escapeHtml(session.username)}</td>
+                    <td>${session.date}</td>
+                    <td>${formatTime(session.login_time)}</td>
+                    <td>${formatTime(session.logout_time)}</td>
+                    <td>${formatDuration(session.duration)}</td>
+                    <td>${escapeHtml(session.mac_address)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function applyDateFilter() {
+            const dateInput = document.getElementById('filter-date').value;
+            if (!dateInput) {
+                showNotification('Please select a date', 'error');
+                return;
+            }
+
+            const filtered = historicalSessions.filter(s => s.date === dateInput);
+            updateHistoryTable(filtered);
+            showNotification(`Showing ${filtered.length} sessions for ${dateInput}`, 'success');
+        }
+
+        function clearDateFilter() {
+            updateHistoryTable();
+            showNotification('Showing all sessions', 'success');
+        }
+
+        function updateExportView() {
+            document.getElementById('export-total-sessions').textContent = 
+                currentSessions.length + historicalSessions.length;
+            document.getElementById('export-active-sessions').textContent = currentSessions.length;
+            document.getElementById('export-completed-sessions').textContent = historicalSessions.length;
+        }
+
+        function updateStatisticsView() {
+            createHourlyChart();
+            createDailyChart();
+        }
+
+        function createHourlyChart() {
+            const ctx = document.getElementById('hourly-chart');
+            if (!ctx) return;
+
+            if (hourlyChart) {
+                hourlyChart.destroy();
+            }
+
+            const hourlyData = new Array(24).fill(0);
+            [...currentSessions, ...historicalSessions].forEach(session => {
+                const hour = new Date(session.login_time).getHours();
+                hourlyData[hour]++;
+            });
+
+            hourlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'Sessions by Hour',
+                        data: hourlyData,
+                        backgroundColor: '#1FB8CD'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createDailyChart() {
+            const ctx = document.getElementById('daily-chart');
+            if (!ctx) return;
+
+            if (dailyChart) {
+                dailyChart.destroy();
+            }
+
+            const last7Days = [];
+            const dailyData = [];
+            const today = new Date();
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = formatDate(date);
+                last7Days.push(dateStr);
+                
+                const count = historicalSessions.filter(s => s.date === dateStr).length;
+                dailyData.push(count);
+            }
+
+            dailyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days.map(d => {
+                        const date = new Date(d);
+                        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }),
+                    datasets: [{
+                        label: 'Sessions by Day',
+                        data: dailyData,
+                        backgroundColor: 'rgba(31, 184, 205, 0.2)',
+                        borderColor: '#1FB8CD',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportToExcel() {
+            if (currentSessions.length === 0 && historicalSessions.length === 0) {
+                showNotification('No data to export', 'error');
+                return;
+            }
+
+            try {
+                const wb = XLSX.utils.book_new();
+
+                // Current Sessions Sheet
+                const currentData = currentSessions.map(s => {
+                    const now = new Date();
+                    const duration = Math.floor((now - s.login_time) / 1000);
+                    return {
+                        'Username': s.username,
+                        'MAC Address': s.mac_address,
+                        'IP Address': s.device_ip,
+                        'Login Time': formatDateTime(s.login_time),
+                        'Logout Time': 'Active',
+                        'Duration': formatDuration(duration),
+                        'Date': formatDate(s.login_time)
+                    };
+                });
+
+                if (currentData.length > 0) {
+                    const ws1 = XLSX.utils.json_to_sheet(currentData);
+                    XLSX.utils.book_append_sheet(wb, ws1, 'Current Sessions');
+                }
+
+                // Historical Sessions Sheet
+                const historicalData = historicalSessions.map(s => ({
+                    'Username': s.username,
+                    'MAC Address': s.mac_address,
+                    'IP Address': s.device_ip,
+                    'Login Time': formatDateTime(s.login_time),
+                    'Logout Time': formatDateTime(s.logout_time),
+                    'Duration': formatDuration(s.duration),
+                    'Date': s.date
+                }));
+
+                if (historicalData.length > 0) {
+                    const ws2 = XLSX.utils.json_to_sheet(historicalData);
+                    XLSX.utils.book_append_sheet(wb, ws2, 'Historical Sessions');
+                }
+
+                // Generate filename
+                const today = new Date().toISOString().split('T')[0];
+                const filename = `WiFi_Attendance_${today}.xlsx`;
+
+                // Write file
+                XLSX.writeFile(wb, filename);
+
+                showNotification('Excel file exported successfully', 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting data', 'error');
+            }
+        }
+
+        function clearAllData() {
+            currentSessions = [];
+            historicalSessions = [];
+            sessionIdCounter = 1;
+            updateDashboard();
+            updateHistoryTable();
+            showNotification('All data has been cleared', 'success');
+        }
+
+        function startRealTimeUpdates() {
+            updateInterval = setInterval(() => {
+                if (currentSessions.length > 0) {
+                    updateActiveUsersTable();
+                    updateStatistics();
+                }
+            }, 1000);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const messageEl = document.getElementById('notification-message');
+
+            messageEl.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function showConfirmModal(title, message, confirmAction) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            pendingConfirmAction = confirmAction;
+            document.getElementById('confirm-modal').classList.add('show');
+        }
+
+        function hideConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('show');
+        }
+
+        function copySetupCode() {
+            const code = document.getElementById('setup-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification('Code copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy code', 'error');
+            });
+        }
+
+        // Utility functions
+        function formatTime(date) {
+            return new Date(date).toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        function formatDateTime(date) {
+            const d = new Date(date);
+            return d.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        function formatDate(date) {
+            const d = new Date(date);
+            return d.toISOString().split('T')[0];
+        }
+
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
